@@ -24,9 +24,9 @@ func run(inputPath string) (int64, error) {
 func load(inputPath string) ([][]byte, error) {
 	file, err := os.Open(inputPath)
 	if err != nil {
-		return nil, fmt.Errorf("Failed to open input file: %v", err)
+		return nil, fmt.Errorf("open input file: %w", err)
 	}
-	defer file.Close()
+	defer func() { _ = file.Close() }()
 
 	m := [][]byte{}
 	scanner := bufio.NewScanner(file)
@@ -78,13 +78,14 @@ func process(m [][]byte) (int64, error) {
 				continue
 			}
 
-			if row[i] == '^' {
+			switch row[i] {
+			case '^':
 				newBeams[i-1] = true
 				newBeams[i+1] = true
 				splitCount += 1
-			} else if row[i] == '.' {
+			case '.':
 				newBeams[i] = true
-			} else {
+			default:
 				return 0, errors.New("unexpected input byte")
 			}
 		}

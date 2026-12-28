@@ -20,9 +20,9 @@ func run(inputPath string) (int64, error) {
 func load(inputPath string) ([][2]int64, []int64, error) {
 	file, err := os.Open(inputPath)
 	if err != nil {
-		return nil, nil, fmt.Errorf("Failed to open input file: %v", err)
+		return nil, nil, fmt.Errorf("open input file: %w", err)
 	}
-	defer file.Close()
+	defer func() { _ = file.Close() }()
 
 	readRanges := true
 	ranges := [][2]int64{}

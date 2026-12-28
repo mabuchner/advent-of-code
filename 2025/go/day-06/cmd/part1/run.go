@@ -25,9 +25,9 @@ func run(inputPath string) (int64, error) {
 func load(inputPath string) ([][]string, error) {
 	file, err := os.Open(inputPath)
 	if err != nil {
-		return nil, fmt.Errorf("Failed to open input file: %v", err)
+		return nil, fmt.Errorf("open input file: %w", err)
 	}
-	defer file.Close()
+	defer func() { _ = file.Close() }()
 
 	rows := [][]string{}
 	scanner := bufio.NewScanner(file)
@@ -58,7 +58,8 @@ func process(rows [][]string) (int64, error) {
 	res := int64(0)
 	for c := range colCount {
 		op := rows[len(rows)-1][c]
-		if op == "+" {
+		switch op {
+		case "+":
 			sum := int64(0)
 			for r := 0; r < rowCount-1; r += 1 {
 				num, err := strconv.ParseInt(rows[r][c], 10, 64)
@@ -68,7 +69,7 @@ func process(rows [][]string) (int64, error) {
 				sum += num
 			}
 			res += sum
-		} else if op == "*" {
+		case "*":
 			sum := int64(1)
 			for r := 0; r < rowCount-1; r += 1 {
 				num, err := strconv.ParseInt(rows[r][c], 10, 64)
@@ -78,7 +79,7 @@ func process(rows [][]string) (int64, error) {
 				sum *= num
 			}
 			res += sum
-		} else {
+		default:
 			return 0, fmt.Errorf("unexpected operation '%s'", op)
 		}
 	}

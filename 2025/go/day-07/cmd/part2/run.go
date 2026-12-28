@@ -24,9 +24,9 @@ func run(inputPath string) (int64, error) {
 func load(inputPath string) ([][]byte, error) {
 	file, err := os.Open(inputPath)
 	if err != nil {
-		return nil, fmt.Errorf("Failed to open input file: %v", err)
+		return nil, fmt.Errorf("open input file: %w", err)
 	}
-	defer file.Close()
+	defer func() { _ = file.Close() }()
 
 	m := [][]byte{}
 	scanner := bufio.NewScanner(file)
@@ -95,9 +95,10 @@ func process(m [][]byte) (int64, error) {
 
 		t := int64(0)
 		b := m[y][x]
-		if b == '.' {
+		switch b {
+		case '.':
 			t = visit(x, y+1)
-		} else if b == '^' {
+		case '^':
 			t = visit(x-1, y+1) + visit(x+1, y+1)
 		}
 		memo[y][x] = t

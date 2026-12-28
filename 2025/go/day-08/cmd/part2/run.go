@@ -20,9 +20,9 @@ func run(inputPath string) (int64, error) {
 func load(inputPath string) ([][3]float64, error) {
 	file, err := os.Open(inputPath)
 	if err != nil {
-		return nil, fmt.Errorf("Failed to open input file: %v", err)
+		return nil, fmt.Errorf("open input file: %w", err)
 	}
-	defer file.Close()
+	defer func() { _ = file.Close() }()
 
 	boxes := [][3]float64{}
 	scanner := bufio.NewScanner(file)

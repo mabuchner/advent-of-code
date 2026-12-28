@@ -24,9 +24,9 @@ func run(inputPath string) (int64, error) {
 func load(inputPath string) ([][2]int64, error) {
 	file, err := os.Open(inputPath)
 	if err != nil {
-		return nil, fmt.Errorf("Failed to open input file: %v", err)
+		return nil, fmt.Errorf("open input file: %w", err)
 	}
-	defer file.Close()
+	defer func() { _ = file.Close() }()
 
 	tiles := [][2]int64{}
 	scanner := bufio.NewScanner(file)
@@ -247,14 +247,13 @@ func generateSVG(
 	viewBoxHeight := height + 2*padding
 
 	// SVG start
-	sb.WriteString(
-		fmt.Sprintf(
-			`<svg xmlns="http://www.w3.org/2000/svg" with="800" height="600" preserveAspectRatio="xMidYMid meet" viewBox="%d %d %d %d">`,
-			viewBoxMinX,
-			viewBoxMinY,
-			viewBoxWidth,
-			viewBoxHeight,
-		),
+	fmt.Fprintf(
+		&sb,
+		`<svg xmlns="http://www.w3.org/2000/svg" with="800" height="600" preserveAspectRatio="xMidYMid meet" viewBox="%d %d %d %d">`,
+		viewBoxMinX,
+		viewBoxMinY,
+		viewBoxWidth,
+		viewBoxHeight,
 	)
 
 	// Polygons
@@ -263,7 +262,7 @@ func generateSVG(
 		if i > 0 {
 			sb.WriteByte(' ')
 		}
-		sb.WriteString(fmt.Sprintf("%d,%d", p[0], p[1]))
+		fmt.Fprintf(&sb, "%d,%d", p[0], p[1])
 	}
 	sb.WriteString(`"/>`)
 
@@ -281,14 +280,13 @@ func generateSVG(
 		width := maxX - minX
 		height := maxY - minY
 
-		sb.WriteString(
-			fmt.Sprintf(
-				`<rect x="%d" y="%d" width="%d" height="%d" fill="red" opacity="0.3" stroke="none" stroke-width="1" vector-effect="non-scaling-stroke"/>`,
-				x,
-				y,
-				width,
-				height,
-			),
+		fmt.Fprintf(
+			&sb,
+			`<rect x="%d" y="%d" width="%d" height="%d" fill="red" opacity="0.3" stroke="none" stroke-width="1" vector-effect="non-scaling-stroke"/>`,
+			x,
+			y,
+			width,
+			height,
 		)
 	}
 

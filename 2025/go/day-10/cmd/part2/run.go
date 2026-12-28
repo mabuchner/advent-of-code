@@ -32,9 +32,9 @@ type config struct {
 func load(inputPath string) ([]config, error) {
 	file, err := os.Open(inputPath)
 	if err != nil {
-		return nil, fmt.Errorf("Failed to open input file: %v", err)
+		return nil, fmt.Errorf("open input file: %w", err)
 	}
-	defer file.Close()
+	defer func() { _ = file.Close() }()
 
 	configs := []config{}
 	scanner := bufio.NewScanner(file)
