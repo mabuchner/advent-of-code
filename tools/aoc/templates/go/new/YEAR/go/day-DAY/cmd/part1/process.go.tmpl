@@ -1,0 +1,40 @@
+package main
+
+import (
+	"bufio"
+	"errors"
+	"fmt"
+	"os"
+)
+
+// input holds the parsed puzzle input. Change its fields to whatever shape the
+// puzzle needs (grid, lists, structs, ...); the signatures of load and process
+// stay the same.
+type input struct {
+	lines []string
+}
+
+func load(inputPath string) (input, error) {
+	file, err := os.Open(inputPath)
+	if err != nil {
+		return input{}, fmt.Errorf("open input file: %w", err)
+	}
+	defer func() { _ = file.Close() }()
+
+	var in input
+	scanner := bufio.NewScanner(file)
+	for scanner.Scan() {
+		in.lines = append(in.lines, scanner.Text())
+	}
+	if err := scanner.Err(); err != nil {
+		return input{}, fmt.Errorf("scan input file: %w", err)
+	}
+
+	return in, nil
+}
+
+var errNotImplemented = errors.New("not implemented")
+
+func process(in input) (int64, error) {
+	return 0, errNotImplemented // TODO: solve the puzzle
+}

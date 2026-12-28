@@ -1,0 +1,125 @@
+name: 2026 Go CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '2026/go/**'
+      - '.github/workflows/2026-go-ci.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - '2026/go/**'
+      - '.github/workflows/2026-go-ci.yml'
+
+env:
+  GO_VERSION: '1.24'
+
+# Days are discovered automatically: every 2026/go/day-XX directory that
+# contains a go.mod file is tested, format-checked and linted.
+
+jobs:
+  discover:
+    name: Discover days
+    runs-on: ubuntu-latest
+    outputs:
+      days: ${{ steps.find.outputs.days }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Find days
+        id: find
+        run: |
+          days=$(find 2026/go -mindepth 2 -maxdepth 2 -path '*/day-*/go.mod' \
+            | sed -E 's#^.*/day-([0-9]+)/go\.mod$#\1#' \
+            | sort \
+            | jq -R . | jq -sc .)
+          echo "Found days: $days"
+          echo "days=$days" >> "$GITHUB_OUTPUT"
+
+  test:
+    name: Test day-${{ matrix.day }}
+    needs: discover
+    if: needs.discover.outputs.days != '[]'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        day: ${{ fromJson(needs.discover.outputs.days) }}
+    defaults:
+      run:
+        working-directory: 2026/go/day-${{ matrix.day }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache-dependency-path: 2026/go/day-${{ matrix.day }}/go.sum
+
+      - name: Download dependencies
+        run: go mod download
+
+      - name: Run tests
+        run: go test -v ./...
+
+  format:
+    name: Check formatting day-${{ matrix.day }}
+    needs: discover
+    if: needs.discover.outputs.days != '[]'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        day: ${{ fromJson(needs.discover.outputs.days) }}
+    defaults:
+      run:
+        working-directory: 2026/go/day-${{ matrix.day }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+
+      - name: Check formatting
+        run: |
+          unformatted=$(gofmt -l .)
+          if [ -n "$unformatted" ]; then
+            echo "❌ The following files are not formatted:"
+            echo "$unformatted"
+            echo ""
+            echo "Run 'gofmt -w .' to fix formatting."
+            exit 1
+          fi
+          echo "✅ All files are properly formatted"
+
+  lint:
+    name: Lint day-${{ matrix.day }}
+    needs: discover
+    if: needs.discover.outputs.days != '[]'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        day: ${{ fromJson(needs.discover.outputs.days) }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+
+      - name: Run golangci-lint
+        uses: golangci/golangci-lint-action@v10
+        with:
+          version: latest
+          working-directory: 2026/go/day-${{ matrix.day }}
+          args: --timeout=5m

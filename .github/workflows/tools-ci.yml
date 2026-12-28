@@ -1,0 +1,53 @@
+name: Tools CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'tools/**'
+      - '.github/workflows/tools-ci.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'tools/**'
+      - '.github/workflows/tools-ci.yml'
+
+env:
+  GO_VERSION: '1.24'
+
+jobs:
+  aoc:
+    name: Test, format and lint tools/aoc
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: tools/aoc
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache-dependency-path: tools/aoc/templates/go/new/YEAR/go/day-DAY/go.sum
+
+      # Also builds a generated Go day and checks that its tests fail as intended.
+      - name: Run tests
+        run: go test -v ./...
+
+      - name: Check formatting
+        run: |
+          unformatted=$(gofmt -l .)
+          if [ -n "$unformatted" ]; then
+            echo "❌ The following files are not formatted:"
+            echo "$unformatted"
+            exit 1
+          fi
+
+      - name: Run golangci-lint
+        uses: golangci/golangci-lint-action@v10
+        with:
+          version: latest
+          working-directory: tools/aoc
+          args: --timeout=5m
