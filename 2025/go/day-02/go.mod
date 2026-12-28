@@ -1,4 +1,4 @@
-module github.com/mabuchner/advent-of-code/2025/day-03
+module github.com/mabuchner/advent-of-code/2025/go/day-02
 
 go 1.24
 

@@ -17,7 +17,7 @@ cp -R day-01 day-02 && cd ./day-02 && sed -i '' -e 's/day-01/day-02/g' go.mod
 ```
 
 When adding a new day, update the 'day' arrays in the
-[2025-ci.yml](../.github/workflows/2025-ci.yml) file for each job.
+[2025-ci.yml](../../.github/workflows/2025-ci.yml) file for each job.
 
 Example
 
