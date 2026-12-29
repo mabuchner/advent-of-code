@@ -51,9 +51,9 @@ we can measure only the processing time without including file I/O overhead.
 ### Tests
 
 Tests are implemented in the `process_test.go` files within each part's directory.
-Each test file includes `TestRun` which verifies correctness using both sample
-and actual inputs, and `BenchmarkProcess` which measures processing
-performance.
+Each test file includes `TestProcess`, which loads the sample and actual inputs
+and verifies the results of `process`, and `BenchmarkProcess`, which measures
+processing performance.
 
 A freshly bootstrapped day fails its tests on purpose: `process` returns a
 "not implemented" error and the expected results are set to `-1` until they
