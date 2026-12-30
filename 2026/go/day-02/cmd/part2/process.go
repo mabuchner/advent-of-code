@@ -66,10 +66,19 @@ func process(in input) (int64, error) {
 }
 
 func nextStep(currentIdx int, instructionCounts [6]int) (int, [6]int, int) {
-	for dist := len(instructionCounts); dist > 0; dist -= 1 {
-		nextIdx := (currentIdx + dist) % len(instructionCounts)
+	N := len(instructionCounts)
+
+	for dist := N; dist > 0; dist -= 1 {
+		nextIdx := (currentIdx + dist) % N
 		if instructionCounts[nextIdx] > 0 {
-			instructionCounts[nextIdx] -= 1
+			count := instructionCounts[nextIdx]
+
+			// Going from one waypoint to the same waypoint is always the
+			// longest path. Hence, use up all waypoints available waypoints
+			// of the same kind at once
+			dist += (count - 1) * N
+			instructionCounts[nextIdx] = 0
+
 			return nextIdx, instructionCounts, dist
 		}
 	}
